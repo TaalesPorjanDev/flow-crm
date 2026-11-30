@@ -4,34 +4,44 @@
   background-color: var(--color-bg-page);
 }
 
-/* Sidebar */
+/* Sidebar com estética Linear / Emil Kowalski */
 .sidebar {
-  width: 260px;
+  width: 250px;
   background-color: var(--color-bg-surface);
   border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  user-select: none;
 }
 
 .brand {
-  padding: var(--space-6);
+  padding: var(--space-5);
   border-bottom: 1px solid var(--color-border);
 }
 
-.brandTitle {
-  font-size: var(--font-lg);
-  font-weight: 700;
-  color: var(--color-primary);
+.brandGroup {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.brandMeta {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandTitle {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--color-text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .brandSubtitle {
-  font-size: var(--font-xs);
+  font-size: 11px;
   color: var(--color-text-muted);
-  margin-top: var(--space-1);
 }
 
 /* Navegação */
@@ -39,8 +49,18 @@
   padding: var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   flex: 1;
+}
+
+.navSectionLabel {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-light);
+  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .navLink {
@@ -53,25 +73,57 @@
   font-weight: 500;
   color: var(--color-text-muted);
   transition: all var(--transition-fast);
+  position: relative;
 }
 
 .navLink:hover {
   background-color: var(--color-bg-subtle);
   color: var(--color-text-main);
+  transform: translateX(2px);
 }
 
 .navLinkActive {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-main);
   font-weight: 600;
+  box-shadow: var(--shadow-subtle);
+}
+
+.navLinkActive::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-full);
 }
 
 /* Rodapé da Sidebar */
 .sidebarFooter {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--color-border);
-  font-size: var(--font-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
   color: var(--color-text-light);
+}
+
+.statusIndicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-status-active-text);
+  font-weight: 500;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
 }
 
 /* Conteúdo Principal */
@@ -84,8 +136,8 @@
 
 .main {
   flex: 1;
-  padding: var(--space-8);
-  max-width: 1200px;
+  padding: var(--space-6) var(--space-8);
+  max-width: 1240px;
   width: 100%;
   margin: 0 auto;
 }

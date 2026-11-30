@@ -6,7 +6,6 @@ import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { KanbanBoard } from '../../components/KanbanBoard/KanbanBoard';
-
 import { exportCsv } from '../../utils/exportCsv';
 
 type StatusFilterType = 'all' | 'lead' | 'active' | 'inactive';
@@ -32,16 +31,26 @@ export function Clients() {
       return matchesSearch && matchesStatus;
     });
   }, [clients, search, statusFilter]);
+
+  function getInitials(name: string) {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('');
+  }
+
   return (
     <div className={styles.container}>
-      
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Clientes</h1>
+          <h1 className={styles.title}>Clientes & Leads</h1>
           <p className={styles.subtitle}>
-            Gerencie sua base de clientes e leads
+            Gerenciamento centralizado da base de contatos e prospecção
           </p>
         </div>
+
         <div className={styles.headerActions}>
           <Button
             variant="secondary"
@@ -49,12 +58,13 @@ export function Clients() {
           >
             📥 Exportar CSV
           </Button>
+
           <Button onClick={() => navigate('/clientes/novo')}>
             + Novo Cliente
           </Button>
         </div>
       </header>
-     
+
       <div className={styles.toolbar}>
         <div className={styles.searchBox}>
           <Input
@@ -63,6 +73,7 @@ export function Clients() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+
         <select
           className={styles.filterSelect}
           value={statusFilter}
@@ -73,6 +84,7 @@ export function Clients() {
           <option value="active">Ativos</option>
           <option value="inactive">Inativos</option>
         </select>
+
         <div className={styles.viewToggle}>
           <Button
             size="sm"
@@ -90,11 +102,14 @@ export function Clients() {
           </Button>
         </div>
       </div>
-      
+
       {viewMode === 'table' ? (
         <div className={styles.tableContainer}>
           {filteredClients.length === 0 ? (
-            <div className={styles.emptyState}>Nenhum Cliente Encontrado.</div>
+            <div className={styles.emptyState}>
+              <span className={styles.emptyStateTitle}>Nenhum cliente encontrado</span>
+              <p>Tente ajustar os termos de busca ou o filtro de status selecionado.</p>
+            </div>
           ) : (
             <table className={styles.table}>
               <thead>
@@ -106,37 +121,48 @@ export function Clients() {
                   <th>Ações</th>
                 </tr>
               </thead>
+
               <tbody>
                 {filteredClients.map((client) => (
                   <tr key={client.id}>
                     <td>
-                      <div className={styles.clientName}>{client.name}</div>
-                      <div className={styles.clientEmail}>{client.email}</div>
+                      <div className={styles.clientCell}>
+                        <div className={styles.avatar}>{getInitials(client.name)}</div>
+                        <div>
+                          <div className={styles.clientName}>{client.name}</div>
+                          <div className={styles.clientEmail}>{client.email}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td>{client.company || '-'}</td>
+
+                    <td>
+                      <span className={styles.companyBadge}>{client.company || '—'}</span>
+                    </td>
+
                     <td>
                       <StatusBadge status={client.status} />
                     </td>
+
                     <td>
-                      {new Date(client.createdAt).toLocaleDateString('pt-BR')}
+                      <span className={styles.dateText}>
+                        {new Date(client.createdAt).toLocaleDateString('pt-BR')}
+                      </span>
                     </td>
+
                     <td>
                       <div className={styles.actions}>
                         <Button
-                          className={styles.actionButton}
-                          onClick={() =>
-                            navigate(`/clientes/${client.id}/editar`)
-                          }
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => navigate(`/clientes/${client.id}/editar`)}
                         >
                           Editar
                         </Button>
                         <Button
-                          className={`${styles.actionButton} ${styles.actionDelete}`}
+                          size="sm"
+                          variant="danger"
                           onClick={() => {
-                            const confirmou = window.confirm(
-                              `Deseja realmente excluir o cliente ${client.name}?`
-                            );
-                            if (confirmou) {
+                            if (window.confirm(`Deseja realmente excluir o cliente ${client.name}?`)) {
                               deleteClient(client.id);
                             }
                           }}

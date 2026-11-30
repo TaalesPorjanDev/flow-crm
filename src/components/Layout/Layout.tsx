@@ -1,4 +1,5 @@
 import { Outlet, NavLink } from 'react-router-dom';
+import { Logo } from '../ui/Logo/Logo';
 import styles from './Layout.module.css';
 
 export function Layout() {
@@ -6,37 +7,46 @@ export function Layout() {
     <div className={styles.wrapper}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
-          <h1 className={styles.brandTitle}> ⚡ Flow CRM</h1>
-          <p className={styles.brandSubtitle}>Gestão de Clientes</p>
+          <div className={styles.brandGroup}>
+            <Logo size={30} />
+            <div className={styles.brandMeta}>
+              <h1 className={styles.brandTitle}>Flow CRM</h1>
+              <p className={styles.brandSubtitle}>Sales & Pipeline</p>
+            </div>
+          </div>
         </div>
+
         <nav className={styles.nav}>
+          <span className={styles.navSectionLabel}>Menu Principal</span>
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
-              [styles.navLink, isActive && styles.navLinkActive]
-                .filter(Boolean)
-                .join(' ')
+              [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
           >
-            Dashboard
+            📊 Dashboard
           </NavLink>
+
           <NavLink
             to="/clientes"
-            end
             className={({ isActive }) =>
-              [styles.navLink, isActive && styles.navLinkActive]
-                .filter(Boolean)
-                .join(' ')
+              [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
           >
-            Clientes
+            👥 Clientes & Leads
           </NavLink>
         </nav>
+
         <footer className={styles.sidebarFooter}>
-          <p>Flow CRM • v1.0</p>
+          <span className={styles.statusIndicator}>
+            <span className={styles.statusDot} />
+            Online
+          </span>
+          <span>v2.0 • Pro</span>
         </footer>
       </aside>
+
       <div className={styles.content}>
         <main className={styles.main}>
           <Outlet />

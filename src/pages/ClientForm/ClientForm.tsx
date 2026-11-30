@@ -39,7 +39,6 @@ export function ClientForm() {
           phone: client.phone,
           status: client.status,
           company: client.company || '',
-          notes: client.notes || '',
         });
       } else {
         // Se digitou um ID que não existe na URL, volta para a listagem

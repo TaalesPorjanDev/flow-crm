@@ -1,5 +1,9 @@
 @import "./tokens.css";
 
+/* ==========================================================================
+   Modern CSS Reset & Global Base (Typography: Inter)
+   ========================================================================== */
+
 *,
 *::before,
 *::after {
@@ -19,12 +23,13 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: -0.011em;
   background-color: var(--color-bg-page);
   color: var(--color-text-main);
 }
 
-
+/* Imagens e mídias responsivas */
 img,
 picture,
 video,
@@ -34,7 +39,7 @@ svg {
   max-width: 100%;
 }
 
-
+/* Herança consistente para formulários e botões */
 input,
 button,
 textarea,
@@ -43,20 +48,20 @@ select {
   color: inherit;
 }
 
-
+/* Botões sem bordas padrão e com cursor pointer */
 button {
   cursor: pointer;
   background: none;
   border: none;
 }
 
-
+/* Remove estilos padrão de listas */
 ul,
 ol {
   list-style: none;
 }
 
-
+/* Links sem sublinhado padrão */
 a {
   color: inherit;
   text-decoration: none;

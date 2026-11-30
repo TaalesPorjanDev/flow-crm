@@ -7,43 +7,77 @@ interface KanbanBoardProps {
   clients: Client[];
 }
 
-const COLUMNS: { id: ClientStatus; title: string }[] = [
-  { id: 'lead', title: '🎯 Leads em Prospecção' },
-  { id: 'active', title: '✅ Clientes Ativos' },
-  { id: 'inactive', title: '⏸️ Inativos' },
+const COLUMNS: { id: ClientStatus; title: string; dotColor: string }[] = [
+  { id: 'lead', title: 'Leads em Prospecção', dotColor: '#f59e0b' },
+  { id: 'active', title: 'Clientes Ativos', dotColor: '#10b981' },
+  { id: 'inactive', title: 'Inativos', dotColor: '#ef4444' },
 ];
 
 export function KanbanBoard({ clients }: KanbanBoardProps) {
   const navigate = useNavigate();
   const { updateClient, deleteClient } = useClients();
 
+  function getInitials(name: string) {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('');
+  }
+
   return (
     <div className={styles.container}>
       {COLUMNS.map((column) => {
         const columnClients = clients.filter((c) => c.status === column.id);
+
         return (
           <div key={column.id} className={styles.column}>
             <div className={styles.columnHeader}>
-              <span className={styles.columnTitle}>{column.title}</span>
+              <span className={styles.columnTitle}>
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    backgroundColor: column.dotColor,
+                    display: 'inline-block',
+                  }}
+                />
+                {column.title}
+              </span>
               <span className={styles.columnBadge}>{columnClients.length}</span>
             </div>
 
             <div className={styles.cardList}>
               {columnClients.length === 0 ? (
-                <div className={styles.emptyColumn}>Nenhum cliente aqui</div>
+                <div className={styles.emptyColumn}>Nenhum cliente nesta etapa</div>
               ) : (
                 columnClients.map((client) => (
                   <div key={client.id} className={styles.card}>
                     <div className={styles.cardHeader}>
-                      <div className={styles.clientName}>{client.name}</div>
-                      <div className={styles.company}>
-                        {client.company || 'Empresa não informada'}
+                      <div className={styles.cardClientInfo}>
+                        <div className={styles.cardAvatar}>{getInitials(client.name)}</div>
+                        <div>
+                          <div className={styles.clientName}>{client.name}</div>
+                          <div className={styles.company}>
+                            {client.company || 'Empresa não informada'}
+                          </div>
+                        </div>
                       </div>
                     </div>
+
                     <div className={styles.contactInfo}>
-                      <span>📧 {client.email}</span>
-                      <span>📱 {client.phone}</span>
+                      <div className={styles.contactRow}>
+                        <span>✉️</span>
+                        <span>{client.email}</span>
+                      </div>
+                      <div className={styles.contactRow}>
+                        <span>📞</span>
+                        <span>{client.phone}</span>
+                      </div>
                     </div>
+
                     <div className={styles.cardFooter}>
                       <select
                         className={styles.moveSelect}
@@ -59,30 +93,28 @@ export function KanbanBoard({ clients }: KanbanBoardProps) {
                         <option value="active">Mover p/ Ativo</option>
                         <option value="inactive">Mover p/ Inativo</option>
                       </select>
+
                       <div className={styles.cardActions}>
-                      <button
-                        className={styles.iconBtn}
-                        onClick={() =>
-                          navigate(`/clientes/${client.id}/editar`)
-                        }
-                        title="Editar"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        className={`${styles.iconBtn} ${styles.iconDelete}`}
-                        onClick={() => {
-                          if (window.confirm(`Excluir ${client.name}?`)) {
-                            deleteClient(client.id);
-                          }
-                        }}
-                        title="Excluir"
-                      >
-                        🗑️
-                      </button>
+                        <button
+                          className={styles.iconBtn}
+                          onClick={() => navigate(`/clientes/${client.id}/editar`)}
+                          title="Editar"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          className={`${styles.iconBtn} ${styles.iconDelete}`}
+                          onClick={() => {
+                            if (window.confirm(`Excluir ${client.name}?`)) {
+                              deleteClient(client.id);
+                            }
+                          }}
+                          title="Excluir"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </div>
-                    </div>
-                    
                   </div>
                 ))
               )}

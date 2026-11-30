@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import type { Client, ClientFormData } from '../types/client';
 import { INITIAL_CLIENTS } from '../mocks/clients.mock';
+import type { Client, ClientFormData, ClientNote } from '../types/client';
 
 interface ClientsContextData {
   clients: Client[];
@@ -9,6 +9,7 @@ interface ClientsContextData {
   updateClient: (id: string, data: ClientFormData) => void;
   deleteClient: (id: string) => void;
   getClientById: (id: string) => Client | undefined;
+  addClientNote: (clientId: string, content: string) => void;
 }
 
 const ClientsContext = createContext<ClientsContextData | null>(null);
@@ -57,11 +58,31 @@ export function ClientsProvider({ children }: { children: ReactNode }) {
     return clients.find((client) => client.id === id)
   }
 
+  function addClientNote(clientId: string, content: string) {
+    const newNote: ClientNote = {
+      id: crypto.randomUUID(),
+      content: content.trim(),
+      createdAt: new Date().toISOString()
+    }
+    setClients((prev) =>
+      prev.map((client) => {
+        if(client.id !== clientId) {
+          return client;
+        }
+
+        return {
+          ...client,
+          notes: [newNote, ...(client.notes || [])]
+        }
+      }))
+  }
+
   
 
   return (
     <ClientsContext.Provider
       value={{
+        addClientNote,
         clients,
         addClient,
         updateClient,

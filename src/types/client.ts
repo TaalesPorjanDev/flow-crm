@@ -1,5 +1,11 @@
 export type ClientStatus = 'lead' | 'active' | 'inactive'
 
+export interface ClientNote {
+    id: string;
+    content: string;
+    createdAt: string;
+}
+
 export interface Client {
     id: string;
     name: string;
@@ -7,8 +13,10 @@ export interface Client {
     phone: string;
     status: ClientStatus;
     company?: string;
-    notes?: string;
+    notes?: ClientNote[];
     createdAt: string;
 }
 
-export type  ClientFormData = Omit<Client, 'id' | 'createdAt'>;
+
+
+export type ClientFormData = Omit<Client, 'id' | 'createdAt' | 'notes'>;

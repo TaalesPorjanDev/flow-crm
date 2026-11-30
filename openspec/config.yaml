@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Stack e Runtime:
+    - React 19 + TypeScript (Strict mode com verbatimModuleSyntax) + Vite 6 + React Router v7.
+    - Validação de formulários com Zod v4 e React Hook Form (@hookform/resolvers/zod) usando entradas não controladas.
+  
+  Estilização & Design System:
+    - 100% CSS Modules (*.module.css). Proibido uso de Tailwind, CSS-in-JS ou estilos inline (style={{}}).
+    - Design tokens centralizados em src/styles/tokens.css consumidos via variáveis CSS (var(--color-*), var(--space-*), var(--radius-*)).
+    - Nomes de classes em camelCase ou BEM-like em arquivos .module.css locais.
+  
+  Arquitetura & Gerenciamento de Estado:
+    - Gerenciamento de estado global via Context API com React Hooks puros (ex: ClientsContext.tsx).
+    - Persistência resiliente em localStorage via lazy initial state no useState(() => { try/catch }) com fallback gracioso para mocks.
+    - Imutabilidade rigorosa em mutações de array/objeto (.map, .filter, spread operator).
+    - Separação estrita de camadas:
+      * src/components/ui: Componentes primitivos/atômicos reutilizáveis (Button, Input).
+      * src/components/: Componentes de negócio e blocos compostos (KanbanBoard, Layout, StatusBadge).
+      * src/pages/: Componentes de rota (Clients, ClientForm, Dashboard).
+      * src/types/: Interfaces e tipos estáticos puros (Client, ClientNote, ClientFormData via Omit).
+      * src/schemas/: Schemas Zod de validação em tempo de execução.
+      * src/utils/: Funções utilitárias puras desacopladas (ex: exportCsv via Web API nativa Blob/BOM).
+
+  Padrões de Engenharia & Qualidade:
+    - Type Safety estrito: Proibido o uso de `any` (usar Union Types, Type Guards ou Type Assertions tipadas).
+    - Lookup Tables (Record<Key, Value>) tipadas para mapeamento de status e rótulos em vez de switch/if aninhados.
+    - Otimização de renderização e computações derivadas com useMemo e useCallback quando aplicável.
+    - Acessibilidade (A11y): Tags HTML semânticas (header, main, aside, table), conexão de label/input via useId() e aria-* onde necessário.
