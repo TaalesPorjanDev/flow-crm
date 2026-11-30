@@ -1,0 +1,95 @@
+import { useNavigate } from 'react-router-dom';
+import { useClients } from '../../contexts/ClientsContext';
+import type { Client, ClientStatus } from '../../types/client';
+import styles from './KanbanBoard.module.css';
+
+interface KanbanBoardProps {
+  clients: Client[];
+}
+
+const COLUMNS: { id: ClientStatus; title: string }[] = [
+  { id: 'lead', title: '🎯 Leads em Prospecção' },
+  { id: 'active', title: '✅ Clientes Ativos' },
+  { id: 'inactive', title: '⏸️ Inativos' },
+];
+
+export function KanbanBoard({ clients }: KanbanBoardProps) {
+  const navigate = useNavigate();
+  const { updateClient, deleteClient } = useClients();
+
+  return (
+    <div className={styles.container}>
+      {COLUMNS.map((column) => {
+        const columnClients = clients.filter((c) => c.status === column.id);
+        return (
+          <div key={column.id} className={styles.column}>
+            <div className={styles.columnHeader}>
+              <span className={styles.columnTitle}>{column.title}</span>
+              <span className={styles.columnBadge}>{columnClients.length}</span>
+            </div>
+
+            <div className={styles.cardList}>
+              {columnClients.length === 0 ? (
+                <div className={styles.emptyColumn}>Nenhum cliente aqui</div>
+              ) : (
+                columnClients.map((client) => (
+                  <div key={client.id} className={styles.card}>
+                    <div className={styles.cardHeader}>
+                      <div className={styles.clientName}>{client.name}</div>
+                      <div className={styles.company}>
+                        {client.company || 'Empresa não informada'}
+                      </div>
+                    </div>
+                    <div className={styles.contactInfo}>
+                      <span>📧 {client.email}</span>
+                      <span>📱 {client.phone}</span>
+                    </div>
+                    <div className={styles.cardFooter}>
+                      <select
+                        className={styles.moveSelect}
+                        value={client.status}
+                        onChange={(event) =>
+                          updateClient(client.id, {
+                            ...client,
+                            status: event.target.value as ClientStatus,
+                          })
+                        }
+                      >
+                        <option value="lead">Mover p/ Lead</option>
+                        <option value="active">Mover p/ Ativo</option>
+                        <option value="inactive">Mover p/ Inativo</option>
+                      </select>
+                      <div className={styles.cardActions}>
+                      <button
+                        className={styles.iconBtn}
+                        onClick={() =>
+                          navigate(`/clientes/${client.id}/editar`)
+                        }
+                        title="Editar"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        className={`${styles.iconBtn} ${styles.iconDelete}`}
+                        onClick={() => {
+                          if (window.confirm(`Excluir ${client.name}?`)) {
+                            deleteClient(client.id);
+                          }
+                        }}
+                        title="Excluir"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                    </div>
+                    
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,216 +1,125 @@
-# 🚀 Service Flow
+# ⚡ Flow CRM — Estudo de Caso de Refatoração & Arquitetura Frontend
 
-<img src="public/dashboard.png" width="100%" />
-
-<br>
-
-Sistema web para gerenciamento de atendimentos de uma assistência técnica de máquinas de lavar roupa.
-
-Desenvolvido utilizando React, TypeScript, Vite e Tailwind CSS, com foco em organização, produtividade e preparação para futuras integrações com APIs e automações utilizando n8n.
+> **Status do Projeto:** Em produção / Evolução contínua  
+> **Objetivo:** Transformar uma base de código legada em um CRM modular, escalável e de alto desempenho, aplicando princípios de Clean Architecture, Type Safety e Design Systems desacoplados.
 
 ---
 
-## 📸 Preview do Sistema
+## 🧭 1. Contexto & O Desafio da Refatoração
 
-### Dashboard
+O projeto nasceu originalmente como uma ferramenta de ordens de serviço (`service-flow`). Ao assumir a evolução da base de código, identificou-se uma oportunidade de transformá-lo em um **CRM de Gestão de Clientes e Pipeline de Vendas**, resolvendo problemas estruturais comuns em aplicações legadas:
 
-<img src="public/dashboard.png" width="100%" />
-
----
-
-### Novo Atendimento
-
-<img src="public/novo-atendimento.png" width="100%" />
+### O Diagnóstico Inicial (Code Smells do Legado):
+- **Acoplamento de Estilo:** Dependência do Tailwind CSS v4 com strings utilitárias repetidas em múltiplos arquivos (duplicação de CSS e baixa manutenibilidade).
+- **Entidades de Negócio Mal Modeladas:** O conceito de "Cliente" era apenas uma `string` solta dentro de um chamado, sem identidade própria no domínio.
+- **Race Conditions e Inconsistência de Estado:** O `localStorage` era lido e gravado através de múltiplos `useEffect` concorrentes, gerando piscadas na tela (*flashes*) e risco de sobrescrita acidental de dados.
 
 ---
 
-### Lista de Atendimentos
+## 🏛️ 2. Architecture Decision Records (ADRs)
 
-<img src="public/atendimentos.png" width="100%" />
+Toda escolha técnica possui prós e contras. Abaixo estão as decisões arquiteturais fundamentais tomadas durante o ciclo de engenharia deste projeto:
 
----
+### ADR 01: CSS Modules & Design Tokens vs. Tailwind CSS / CSS-in-JS
+* **Decisão:** Remover o Tailwind e adotar **CSS Modules puro** combinado com **CSS Custom Properties (`tokens.css`)**.
+* **Motivação:** 
+  - CSS-in-JS (Styled Components / Emotion) adiciona sobrecarga desnecessária de runtime e peso ao bundle.
+  - O Tailwind gera dependência de sintaxe proprietária e polui o JSX com classes utilitárias gigantescas.
+  - CSS Modules oferece **escopo 100% local** (hashes únicos gerados em tempo de compilação pelo Vite), sem risco de vazamento de estilo (*style leakage*).
+* **Trade-off:** Escreve-se um pouco mais de código em arquivos `.module.css` separados, mas ganha-se total controle de arquitetura, separação de responsabilidades e desacoplamento de frameworks.
 
-### Detalhes do Atendimento
+### ADR 02: Validação com Zod + React Hook Form (Uncontrolled Inputs)
+* **Decisão:** Adotar formulários não-controlados com `react-hook-form` e validação de schema em tempo de execução com `zod`.
+* **Motivação:**
+  - Em formulários controlados tradicionais (`useState` para cada campo), cada tecla digitada dispara uma nova renderização de todo o formulário.
+  - O React Hook Form utiliza *Refs* nativas, isolando a re-renderização exclusivamente no campo que sofreu interação.
+  - O Zod atua como o validador estrito de regras de negócio (e-mail corporativo, máscaras de telefone, tamanho mínimo) com tipagem inferida (`z.infer`), eliminando a necessidade de duplicar interfaces TypeScript manualmente (princípio DRY).
 
-<img src="public/detalhes.png" width="100%" />
+### ADR 03: Arquitetura de Estado Resiliente (Lazy Initial State & Imutabilidade)
+* **Decisão:** Inicialização de estado síncrona via função preguiçosa no `useState(() => { ... })` protegida com `try/catch`.
+* **Motivação:**
+  - Evitar a armadilha do `useEffect` de carga inicial que causa renderização vazia seguida de re-renderização com dados.
+  - Proteção contra quebra fatal da aplicação: se o `localStorage` contiver um JSON corrompido ou o usuário estiver em modo anônimo estrito, o `try/catch` captura o erro e faz um fallback gracioso para os dados simulados (`INITIAL_CLIENTS`), sem tela branca.
 
----
-
-## 📋 Sobre o Projeto
-
-O Service Flow foi criado para auxiliar técnicos de assistência técnica no gerenciamento diário de clientes, visitas e atendimentos.
-
-A aplicação utiliza dados mockados para simular um ambiente real de operação, mantendo uma arquitetura preparada para futuras integrações com APIs, banco de dados e fluxos automatizados.
-
----
-
-## ✨ Funcionalidades
-
-### Dashboard
-
-- Visualização rápida dos indicadores principais
-- Visitas agendadas para o dia
-- Clientes aguardando retorno
-- Serviços finalizados
-- Atendimentos cancelados
-
-### Gestão de Atendimentos
-
-- Cadastro de novos atendimentos
-- Atualização de informações
-- Controle de status
-- Histórico de atendimento
-
-### Pesquisa e Filtros
-
-- Busca por cliente
-- Filtro por status
-- Filtro por bairro
-
-### Detalhamento
-
-- Visualização completa dos dados do cliente
-- Informações da máquina
-- Histórico de atendimento
-- Alteração de status
+### ADR 04: Exportação Nativa de Relatórios (Web API Blobs)
+* **Decisão:** Implementação de exportação para CSV utilizando JavaScript puro, sem bibliotecas pesadas de terceiros (como `xlsx` ou `papaparse`).
+* **Motivação:**
+  - Economia de mais de 100kB no tamanho final do bundle.
+  - Injeção de Byte Order Mark (`\uFEFF`) para forçar o Microsoft Excel a reconhecer a codificação UTF-8 (evitando caracteres corrompidos em acentuações como "ç", "ã", "é").
+  - O relatório exporta dinamicamente **apenas os dados visíveis no momento**, respeitando os filtros e buscas ativos na interface.
 
 ---
 
-## 🛠 Tecnologias Utilizadas
+## 📐 3. Padrões de Projeto & Boas Práticas Aplicadas
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- React Router DOM
-- React Hook Form
-- Axios
+| Padrão / Princípio | Onde foi aplicado | Benefício para a Engenharia |
+| :--- | :--- | :--- |
+| **Lookup Table (Dicionário)** | `StatusBadge.tsx` e `KanbanBoard.tsx` | Substituição de múltiplos `if/else` e `switch` por mapeamento O(1) tipado com `Record<ClientStatus, string>`. |
+| **Single Source of Truth** | `ClientsContext.tsx` | Todos os componentes (Tabela, Kanban, Dashboard e Exportação CSV) consomem o mesmo estado imutável. |
+| **Early Return (Guard Clauses)** | `exportCsv.ts` e validações de rotas | Redução da complexidade ciclomática e prevenção de processamento desnecessário. |
+| **Memoization (`useMemo`)** | Filtragem em `Clients.tsx` | Evita recálculos de busca e filtragem da lista em renderizações que não alteram os critérios. |
+| **Semantic HTML & A11y** | `Input.tsx` e `Layout.tsx` | Associação automática de `<label htmlFor>` com `useId()`, tags semânticas (`aside`, `main`, `header`, `table`) para leitores de tela. |
 
 ---
 
-## 📂 Estrutura do Projeto
+## 🗂️ 4. Arquitetura Modular de Pastas
 
-```bash
+A estrutura segue o princípio de separação entre **Design System Primitivo**, **Domínio de Negócio** e **Camada de Orquestração**:
+
+```text
 src/
 ├── components/
-├── hooks/
-├── layouts/
-├── mock/
+│   ├── KanbanBoard/       # Módulo do Pipeline visual de vendas (Cards e Colunas)
+│   ├── Layout/            # Shell da aplicação (Sidebar semântica + Outlet)
+│   ├── StatusBadge/       # Componente atômico para status do CRM
+│   └── ui/                # Design System base (Button, Input com suporte a A11y)
+├── contexts/              # Camada de Estado Global e Persistência (ClientsContext)
+├── mocks/                 # Seed de dados para inicialização e testes (Clean decoupling)
 ├── pages/
-├── routes/
-├── services/
-└── types/
+│   ├── ClientForm/        # Formulário unificado (Criação e Edição sob mesma casca)
+│   ├── Clients/           # Visão de gerenciamento (Filtros, Busca, Tabela e Kanban)
+│   └── Dashboard/         # Visão executiva com métricas (KPIs) calculadas em tempo real
+├── routes/                # Configuração declarativa de rotas via React Router
+├── styles/
+│   ├── global.css         # Reset CSS moderno e regras base
+│   └── tokens.css         # Design Tokens (Custom Properties para cores, espaços e raios)
+├── types/                 # Contratos estáticos do TypeScript
+│   └── client.ts          # Entidade Client e derivações (ClientFormData com Omit)
+├── schemas/               # Validação em runtime via Zod
+└── utils/                 # Utilitários puros desacoplados (exportCsv)
 ```
 
 ---
 
-## ⚙️ Executando o Projeto
+## 📊 5. Funcionalidades de Negócio em Destaque
 
-Clone o repositório:
+1. **Pipeline de Vendas em Kanban:**
+   - Visualização por estágios (`Leads em Prospecção`, `Clientes Ativos`, `Inativos`).
+   - Movimentação imediata de cliente entre estágios diretamente pelo card.
+2. **Dashboard com Métricas em Tempo Real:**
+   - Contadores reativos derivados automaticamente do estado (Total, Ativos, Leads, Inativos).
+   - Listagem dos clientes mais recentes cadastrados.
+3. **Alternador de Visão (Tabela vs. Kanban):**
+   - Transição fluida entre visualização analítica (tabela com ações) e visualização operacional (cards).
+4. **Relatórios CSV com Filtros Dinâmicos:**
+   - Download imediato da base filtrada sem roundtrip de rede.
+
+---
+
+## 🚀 6. Como Executar o Projeto Localmente
 
 ```bash
-git clone https://github.com/TaalesPorjanDev/service-flow.git
-```
+# 1. Clonar o repositório
+git clone https://github.com/SEU-USUARIO/service-flow.git
 
-Acesse a pasta:
-
-```bash
+# 2. Entrar no diretório
 cd service-flow
-```
 
-Instale as dependências:
-
-```bash
+# 3. Instalar dependências
 npm install
-```
 
-Execute o projeto:
-
-```bash
+# 4. Executar em modo de desenvolvimento
 npm run dev
 ```
 
-A aplicação estará disponível em:
-
-```bash
-http://localhost:5173
-```
-
----
-
-## 📜 Scripts Disponíveis
-
-```bash
-npm run dev
-```
-
-Executa o projeto em modo desenvolvimento.
-
-```bash
-npm run build
-```
-
-Gera a build de produção.
-
-```bash
-npm run preview
-```
-
-Visualiza a build localmente.
-
----
-
-## 🔌 Preparado para Integrações Futuras
-
-O projeto foi estruturado para facilitar integrações futuras com:
-
-- APIs REST
-- Banco de dados
-- Webhooks
-- n8n
-- WhatsApp Business
-- Sistemas de CRM
-- Dashboards analíticos
-
-O arquivo:
-
-```bash
-src/services/api.ts
-```
-
-já está preparado para substituir os dados mockados por chamadas reais utilizando Axios.
-
----
-
-## 🚀 Possíveis Evoluções
-
-- Sistema de autenticação
-- Controle de usuários
-- Banco de dados
-- Integração com WhatsApp
-- Notificações automáticas
-- Integração com n8n
-- Dashboard com gráficos
-- Controle financeiro
-- Histórico completo por cliente
-
----
-
-## 👨‍💻 Autor
-
-**Tales Porjan**
-
-GitHub:
-https://github.com/TaalesPorjanDev
-
-
-Ideias futuras
-
-- Login por empresa
-- Painel administrativo
-- Histórico de clientes
-- Integração com Google Agenda
-- Envio de lembrete um dia antes
-- Orçamentos em PDF
-- Dashboard financeiro
-- Upload de fotos do serviço
+Acesse em: `http://localhost:5173`
