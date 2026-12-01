@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useClients } from '../../contexts/ClientsContext';
 import type { Client, ClientStatus } from '../../types/client';
 import styles from './KanbanBoard.module.css';
-import { Mail, MessageSquare, Pencil, Phone, Trash, Trash2 } from 'lucide-react';
+import { Mail, MessageSquare, Pencil, Phone, Trash2 } from 'lucide-react';
 
 interface KanbanBoardProps {
   clients: Client[];
