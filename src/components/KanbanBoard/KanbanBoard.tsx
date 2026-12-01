@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useClients } from '../../contexts/ClientsContext';
 import type { Client, ClientStatus } from '../../types/client';
 import styles from './KanbanBoard.module.css';
+import { Mail, MessageSquare, Pencil, Phone, Trash, Trash2 } from 'lucide-react';
 
 interface KanbanBoardProps {
   clients: Client[];
@@ -70,11 +71,11 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
 
                     <div className={styles.contactInfo}>
                       <div className={styles.contactRow}>
-                        <span>✉️</span>
+                        <span><Mail size={20} /></span>
                         <span>{client.email}</span>
                       </div>
                       <div className={styles.contactRow}>
-                        <span>📞</span>
+                        <span><Phone size={20} /></span>
                         <span>{client.phone}</span>
                       </div>
                     </div>
@@ -102,7 +103,7 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
                           onClick={() => onOpenNotes(client)}
                           title="Anotações"
                         >
-                          🗨️
+                          <MessageSquare size={20} />
                         </button>
                         <button
                           type="button"
@@ -110,7 +111,7 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
                           onClick={() => navigate(`/clientes/${client.id}/editar`)}
                           title="Editar"
                         >
-                          ✏️
+                          <Pencil size={20} />
                         </button>
                         <button
                           type="button"
@@ -122,7 +123,7 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
                           }}
                           title="Excluir"
                         >
-                          🗑️
+                          <Trash2 size={20} />
                         </button>
                       </div>
                     </div>

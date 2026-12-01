@@ -1,5 +1,5 @@
 {
-  "name": "service-flow",
+  "name": "flow-crm",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,6 +14,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "axios": "^1.17.0",
+    "lucide-react": "^1.85.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hook-form": "^7.78.0",

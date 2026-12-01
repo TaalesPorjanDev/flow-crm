@@ -1,6 +1,7 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { Logo } from '../ui/Logo/Logo';
 import styles from './Layout.module.css';
+import { LayoutDashboard, Users } from 'lucide-react';
 
 export function Layout() {
   return (
@@ -25,7 +26,8 @@ export function Layout() {
               [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
           >
-            📊 Dashboard
+            <LayoutDashboard size={20} />
+            Dashboard
           </NavLink>
 
           <NavLink
@@ -34,7 +36,8 @@ export function Layout() {
               [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
           >
-            👥 Clientes & Leads
+            <Users size={20} />
+            Clientes & Leads
           </NavLink>
         </nav>
 

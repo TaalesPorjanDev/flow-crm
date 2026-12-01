@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button/Button';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { useNavigate } from 'react-router-dom';
 import styles from './Dashboard.module.css';
+import { CheckCircle, Kanban, Target, Users, Zap } from 'lucide-react';
 
 export function Dashboard() {
   const { clients } = useClients();
@@ -39,7 +40,7 @@ export function Dashboard() {
 
   return (
     <div className={styles.container}>
-      {/* 1. Header Executivo com Health Status */}
+      
       <header className={styles.header}>
         <div className={styles.greetingGroup}>
           <div className={styles.liveBadge}>
@@ -51,6 +52,7 @@ export function Dashboard() {
         </div>
 
         <Button onClick={() => navigate('/clientes/novo')}>
+          <Users size={20} />
           + Novo Cliente
         </Button>
       </header>
@@ -61,7 +63,7 @@ export function Dashboard() {
         <div className={`${styles.card} ${styles.heroCard}`}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Taxa de Conversão</span>
-            <span className={styles.cardIcon}>🎯</span>
+            <span className={styles.cardIcon}><Target size={20} /></span>
           </div>
           <div>
             <div className={styles.cardValue}>{conversionRate}%</div>
@@ -77,11 +79,11 @@ export function Dashboard() {
           </span>
         </div>
 
-        {/* Card: Total */}
+        
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Total de Clientes</span>
-            <span className={styles.cardIcon}>👥</span>
+            <span className={styles.cardIcon}><Users size={20} /></span>
           </div>
           <div className={styles.cardValue}>{totalClients}</div>
           <span className={styles.cardFooter}>Base cadastrada</span>
@@ -91,7 +93,7 @@ export function Dashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Leads em Aberto</span>
-            <span className={styles.cardIcon}>⚡</span>
+            <span className={styles.cardIcon}><Zap size={20} /></span>
           </div>
           <div className={styles.cardValue}>{leadsCount}</div>
           <span className={styles.cardFooter}>Oportunidades ativas</span>
@@ -101,7 +103,7 @@ export function Dashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Clientes Ativos</span>
-            <span className={styles.cardIcon}>✅</span>
+            <span className={styles.cardIcon}><CheckCircle size={20} /></span>
           </div>
           <div className={styles.cardValue}>{activeClients}</div>
           <span className={styles.cardFooter}>Gerando receita</span>
@@ -190,7 +192,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        {/* Painel Lateral: Atalhos Rápidos */}
+        
         <aside className={styles.quickActionsPanel}>
           <h2 className={styles.sectionTitle}>Ações Rápidas</h2>
           <div className={styles.actionsList}>
@@ -209,7 +211,7 @@ export function Dashboard() {
               className={styles.actionCardBtn}
               onClick={() => navigate('/clientes')}
             >
-              <span className={styles.actionCardIcon}>🗂️</span>
+              <span className={styles.actionCardIcon}><Kanban size={20} /></span>
               <div className={styles.actionCardText}>
                 <span className={styles.actionCardTitle}>Pipeline Kanban</span>
                 <span className={styles.actionCardDesc}>Mova leads pelas colunas</span>

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Clients.module.css';
+import {Download, Table, Kanban, MessageSquare, Users} from 'lucide-react';
 import { useClients } from '../../contexts/ClientsContext';
 import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
@@ -64,11 +65,13 @@ export function Clients() {
             variant="secondary"
             onClick={() => exportCsv(filteredClients)}
           >
-            📥 Exportar CSV
+            <Download size={20} />
+            Exportar CSV
           </Button>
 
           <Button onClick={() => navigate('/clientes/novo')}>
-            + Novo Cliente
+            <Users size={20} />
+            Novo Cliente
           </Button>
         </div>
       </header>
@@ -99,14 +102,16 @@ export function Clients() {
             variant={viewMode === 'table' ? 'primary' : 'secondary'}
             onClick={() => setViewMode('table')}
           >
-            📋 Tabela
+            <Table size={20} />
+            Tabela
           </Button>
           <Button
             size="sm"
             variant={viewMode === 'kanban' ? 'primary' : 'secondary'}
             onClick={() => setViewMode('kanban')}
           >
-            🗂️ Kanban
+            <Kanban size={20} />
+            Kanban
           </Button>
         </div>
       </div>
@@ -167,7 +172,7 @@ export function Clients() {
                           aria-label={`Abrir anotações de ${client.name}`}
                           onClick={() => setSelectedClientForNotes(client)}
                         >
-                          🗨️
+                          <MessageSquare size={20} />
                         </Button>
                         <Button
                           size="sm"
