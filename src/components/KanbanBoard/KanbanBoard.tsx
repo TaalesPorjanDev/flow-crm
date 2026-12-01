@@ -5,6 +5,7 @@ import styles from './KanbanBoard.module.css';
 
 interface KanbanBoardProps {
   clients: Client[];
+  onOpenNotes: (client: Client) => void;
 }
 
 const COLUMNS: { id: ClientStatus; title: string; dotColor: string }[] = [
@@ -13,7 +14,7 @@ const COLUMNS: { id: ClientStatus; title: string; dotColor: string }[] = [
   { id: 'inactive', title: 'Inativos', dotColor: '#ef4444' },
 ];
 
-export function KanbanBoard({ clients }: KanbanBoardProps) {
+export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
   const navigate = useNavigate();
   const { updateClient, deleteClient } = useClients();
 
@@ -96,6 +97,15 @@ export function KanbanBoard({ clients }: KanbanBoardProps) {
 
                       <div className={styles.cardActions}>
                         <button
+                          type="button"
+                          className={styles.iconBtn}
+                          onClick={() => onOpenNotes(client)}
+                          title="Anotações"
+                        >
+                          🗨️
+                        </button>
+                        <button
+                          type="button"
                           className={styles.iconBtn}
                           onClick={() => navigate(`/clientes/${client.id}/editar`)}
                           title="Editar"
@@ -103,6 +113,7 @@ export function KanbanBoard({ clients }: KanbanBoardProps) {
                           ✏️
                         </button>
                         <button
+                          type="button"
                           className={`${styles.iconBtn} ${styles.iconDelete}`}
                           onClick={() => {
                             if (window.confirm(`Excluir ${client.name}?`)) {

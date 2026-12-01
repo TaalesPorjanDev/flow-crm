@@ -6,7 +6,9 @@ import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { KanbanBoard } from '../../components/KanbanBoard/KanbanBoard';
+import { ClientNotesModal } from '../../components/ClientNotesModal/ClientNotesModal';
 import { exportCsv } from '../../utils/exportCsv';
+import type { Client } from '../../types/client';
 
 type StatusFilterType = 'all' | 'lead' | 'active' | 'inactive';
 
@@ -15,8 +17,14 @@ export function Clients() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
+  const [selectedClientForNotes, setSelectedClientForNotes] =
+    useState<Client | null>(null);
 
   const navigate = useNavigate();
+  const clientForNotes = selectedClientForNotes
+    ? clients.find((client) => client.id === selectedClientForNotes.id) ??
+      selectedClientForNotes
+    : null;
 
   const filteredClients = useMemo(() => {
     return clients.filter((client) => {
@@ -152,6 +160,16 @@ export function Clients() {
                     <td>
                       <div className={styles.actions}>
                         <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          title="Anotações"
+                          aria-label={`Abrir anotações de ${client.name}`}
+                          onClick={() => setSelectedClientForNotes(client)}
+                        >
+                          🗨️
+                        </Button>
+                        <Button
                           size="sm"
                           variant="secondary"
                           onClick={() => navigate(`/clientes/${client.id}/editar`)}
@@ -178,8 +196,17 @@ export function Clients() {
           )}
         </div>
       ) : (
-        <KanbanBoard clients={filteredClients} />
+        <KanbanBoard
+          clients={filteredClients}
+          onOpenNotes={(client) => setSelectedClientForNotes(client)}
+        />
       )}
+
+      <ClientNotesModal
+        client={clientForNotes}
+        isOpen={!!selectedClientForNotes}
+        onClose={() => setSelectedClientForNotes(null)}
+      />
     </div>
   );
 }

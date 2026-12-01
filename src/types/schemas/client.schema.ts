@@ -11,4 +11,10 @@ export const clientSchema = z.object({
     notes: z.string().optional()
 })
 
+export const clientNoteSchema = z.object({
+    content: z.string().trim().min(1, {message: "A nota não pode ser vazia"}).max(500)
+})
+
+export type ClientNoteSchema = z.infer<typeof clientNoteSchema>;
+
 export type ClientSchema = z.infer<typeof clientSchema>;
