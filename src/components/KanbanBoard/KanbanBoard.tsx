@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useClients } from '../../contexts/ClientsContext';
+import { useNotification } from '../../contexts/NotificationContext';
 import type { Client, ClientStatus } from '../../types/client';
 import styles from './KanbanBoard.module.css';
 import { Mail, MessageSquare, Pencil, Phone, Trash2 } from 'lucide-react';
@@ -18,6 +19,7 @@ const COLUMNS: { id: ClientStatus; title: string; dotColor: string }[] = [
 export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
   const navigate = useNavigate();
   const { updateClient, deleteClient } = useClients();
+  const { showNotification } = useNotification();
 
   function getInitials(name: string) {
     return name
@@ -84,12 +86,13 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
                       <select
                         className={styles.moveSelect}
                         value={client.status}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           updateClient(client.id, {
                             ...client,
                             status: event.target.value as ClientStatus,
-                          })
-                        }
+                          });
+                          showNotification('Status do cliente atualizado com sucesso.');
+                        }}
                       >
                         <option value="lead">Mover p/ Lead</option>
                         <option value="active">Mover p/ Ativo</option>
@@ -119,6 +122,7 @@ export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
                           onClick={() => {
                             if (window.confirm(`Excluir ${client.name}?`)) {
                               deleteClient(client.id);
+                              showNotification('Cliente excluído com sucesso.', 'destructive');
                             }
                           }}
                           title="Excluir"

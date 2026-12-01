@@ -7,6 +7,7 @@ import {
   type ClientSchema,
 } from '../../types/schemas/client.schema';
 import { useClients } from '../../contexts/ClientsContext';
+import { useNotification } from '../../contexts/NotificationContext';
 import { Input } from '../../components/ui/Input/Input';
 import { Button } from '../../components/ui/Button/Button';
 import styles from './ClientForm.module.css';
@@ -15,6 +16,7 @@ export function ClientForm() {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
   const { addClient, updateClient, getClientById } = useClients();
+  const { showNotification } = useNotification();
   const navigate = useNavigate();
 
   const {
@@ -50,9 +52,10 @@ export function ClientForm() {
   function onSubmit(data: ClientSchema) {
     if (isEditing && id) {
       updateClient(id, data);
+      showNotification('Alterações do cliente salvas com sucesso.');
     } else {
       addClient(data);
-      
+      showNotification('Cliente cadastrado com sucesso.');
     }
     navigate('/clientes');
   }

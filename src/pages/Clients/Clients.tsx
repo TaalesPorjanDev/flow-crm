@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './Clients.module.css';
 import {Download, Table, Kanban, MessageSquare, Users} from 'lucide-react';
 import { useClients } from '../../contexts/ClientsContext';
+import { useNotification } from '../../contexts/NotificationContext';
 import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
@@ -15,6 +16,7 @@ type StatusFilterType = 'all' | 'lead' | 'active' | 'inactive';
 
 export function Clients() {
   const { clients, deleteClient } = useClients();
+  const { showNotification } = useNotification();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
@@ -187,6 +189,7 @@ export function Clients() {
                           onClick={() => {
                             if (window.confirm(`Deseja realmente excluir o cliente ${client.name}?`)) {
                               deleteClient(client.id);
+                              showNotification('Cliente excluído com sucesso.', 'destructive');
                             }
                           }}
                         >
