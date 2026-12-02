@@ -1,7 +1,7 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { Logo } from '../ui/Logo/Logo';
 import styles from './Layout.module.css';
-import { LayoutDashboard, Users } from 'lucide-react';
+import { Briefcase, LayoutDashboard, Users } from 'lucide-react';
 
 export function Layout() {
   return (
@@ -38,6 +38,16 @@ export function Layout() {
           >
             <Users size={20} />
             Clientes & Leads
+          </NavLink>
+
+          <NavLink
+            to="/negocios"
+            className={({ isActive }) =>
+              [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
+            }
+          >
+            <Briefcase size={18} />
+            Negócios
           </NavLink>
         </nav>
 
