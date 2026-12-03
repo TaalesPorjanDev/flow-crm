@@ -90,3 +90,9 @@
 .fullWidth {
   width: 100%;
 }
+
+@media (max-width: 560px) {
+  .md {
+    min-height: 42px;
+  }
+}

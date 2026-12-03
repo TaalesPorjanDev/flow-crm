@@ -362,3 +362,75 @@
   font-size: 11px;
   color: var(--color-text-muted);
 }
+
+@media (max-width: 640px) {
+  .container {
+    gap: var(--space-4);
+  }
+
+  .header {
+    align-items: stretch;
+  }
+
+  .header > button {
+    width: 100%;
+  }
+
+  .title {
+    font-size: var(--font-xl);
+  }
+
+  .overviewGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .card,
+  .pipelineSection,
+  .recentSection,
+  .quickActionsPanel {
+    padding: var(--space-4);
+  }
+
+  .cardValue {
+    font-size: 1.75rem;
+  }
+
+  .pipelineHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .recentItem {
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .clientGroup {
+    min-width: 0;
+  }
+
+  .clientMeta {
+    min-width: 0;
+  }
+
+  .clientName,
+  .clientSub {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 380px) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recentSection > .header {
+    align-items: flex-start;
+  }
+
+  .recentSection > .header > button {
+    width: auto;
+  }
+}

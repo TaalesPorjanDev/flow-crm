@@ -58,3 +58,12 @@
   background: var(--color-bg-subtle);
   color: var(--color-text-main);
 }
+
+@media (max-width: 560px) {
+  .viewport {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: max(0.75rem, env(safe-area-inset-left));
+    width: auto;
+  }
+}

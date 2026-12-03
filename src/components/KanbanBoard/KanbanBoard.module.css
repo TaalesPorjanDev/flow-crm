@@ -7,7 +7,10 @@
 
 @media (max-width: 900px) {
   .container {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(270px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -203,4 +206,20 @@
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-md);
   background-color: rgba(255, 255, 255, 0.4);
+}
+
+@media (max-width: 560px) {
+  .container {
+    grid-template-columns: repeat(3, minmax(82vw, 1fr));
+    gap: var(--space-3);
+  }
+
+  .column {
+    min-height: 360px;
+    padding: var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-3);
+  }
 }
