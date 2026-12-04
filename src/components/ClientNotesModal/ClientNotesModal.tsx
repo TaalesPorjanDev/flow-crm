@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { useClients } from '../../contexts/ClientsContext';
+import { useClientStore } from '../../stores/useClientStore';
 import type { Client } from '../../types/client';
 import { clientNoteSchema } from '../../types/schemas/client.schema';
 import styles from './ClientNotesModal.module.css';
@@ -16,7 +16,7 @@ export function ClientNotesModal({
   isOpen,
   onClose,
 }: ClientNotesModalProps) {
-  const { addClientNote } = useClients();
+  const addClientNote = useClientStore((s) => s.addClientNote);
   const [noteText, setNoteText] = useState('');
   const [error, setError] = useState<string | null>(null);
 

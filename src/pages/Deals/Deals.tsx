@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
-import { useClients } from '../../contexts/ClientsContext';
-import { useDeals } from '../../contexts/DealsContext';
 import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
 import { dealSchema } from '../../types/schemas/deal.schema';
 import type { DealStage } from '../../types/deal';
 import styles from './Deals.module.css';
+import { useClientStore } from '../../stores/useClientStore';
+import { useDealsStore } from '../../stores/useDealStore';
 
 const DEAL_STAGES: { id: DealStage; title: string; color: string }[] = [
   { id: 'prospecting', title: 'Prospecção', color: '#6366f1' },
@@ -25,8 +25,11 @@ function formatCurrency(value: number) {
 }
 
 export function Deals() {
-  const { deals, addDeal, moveDealStage, deleteDeal } = useDeals();
-  const { clients } = useClients();
+  const deals = useDealsStore((state) => state.deals);
+  const addDeal = useDealsStore((state) => state.addDeal);
+  const moveDealStage = useDealsStore((state) => state.moveDealStage);
+  const deleteDeal = useDealsStore((state) => state.deleteDeal);
+  const clients = useClientStore((state) => state.clients);
   const [title, setTitle] = useState('');
   const [value, setValue] = useState('');
   const [clientId, setClientId] = useState('');

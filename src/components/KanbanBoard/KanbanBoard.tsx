@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useClients } from '../../contexts/ClientsContext';
+import { useClientStore } from '../../stores/useClientStore';
 import { useNotification } from '../../contexts/NotificationContext';
 import type { Client, ClientStatus } from '../../types/client';
 import styles from './KanbanBoard.module.css';
@@ -18,7 +18,8 @@ const COLUMNS: { id: ClientStatus; title: string; dotColor: string }[] = [
 
 export function KanbanBoard({ clients, onOpenNotes }: KanbanBoardProps) {
   const navigate = useNavigate();
-  const { updateClient, deleteClient } = useClients();
+  const updateClient = useClientStore((state) => state.updateClient);
+  const deleteClient = useClientStore((state) => state.deleteClient);
   const { showNotification } = useNotification();
 
   function getInitials(name: string) {

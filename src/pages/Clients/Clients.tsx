@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Clients.module.css';
 import {Download, Table, Kanban, MessageSquare, Users} from 'lucide-react';
-import { useClients } from '../../contexts/ClientsContext';
+import { useClientStore } from '../../stores/useClientStore';
 import { useNotification } from '../../contexts/NotificationContext';
 import { Button } from '../../components/ui/Button/Button';
 import { Input } from '../../components/ui/Input/Input';
@@ -15,7 +15,8 @@ import type { Client } from '../../types/client';
 type StatusFilterType = 'all' | 'lead' | 'active' | 'inactive';
 
 export function Clients() {
-  const { clients, deleteClient } = useClients();
+  const clients = useClientStore((state) => state.clients);
+  const deleteClient = useClientStore((state) => state.deleteClient);
   const { showNotification } = useNotification();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');

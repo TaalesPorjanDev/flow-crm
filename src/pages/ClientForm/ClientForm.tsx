@@ -6,7 +6,7 @@ import {
   clientSchema,
   type ClientSchema,
 } from '../../types/schemas/client.schema';
-import { useClients } from '../../contexts/ClientsContext';
+import { useClientStore } from '../../stores/useClientStore';
 import { useNotification } from '../../contexts/NotificationContext';
 import { Input } from '../../components/ui/Input/Input';
 import { Button } from '../../components/ui/Button/Button';
@@ -15,7 +15,9 @@ import styles from './ClientForm.module.css';
 export function ClientForm() {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
-  const { addClient, updateClient, getClientById } = useClients();
+  const clients = useClientStore((state) => state.clients);
+  const addClient = useClientStore((state) => state.addClient);
+  const updateClient = useClientStore((state) => state.updateClient);
   const { showNotification } = useNotification();
   const navigate = useNavigate();
 
@@ -33,7 +35,7 @@ export function ClientForm() {
 
   useEffect(() => {
     if (id) {
-      const client = getClientById(id);
+      const client = clients.find((client) => client.id === id);
       if (client) {
         reset({
           name: client.name,
@@ -47,7 +49,7 @@ export function ClientForm() {
         navigate('/clientes');
       }
     }
-  }, [id, getClientById, reset, navigate]);
+  }, [id, clients, reset, navigate]);
 
   function onSubmit(data: ClientSchema) {
     if (isEditing && id) {
@@ -114,16 +116,6 @@ export function ClientForm() {
             )}
           </div>
 
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>
-              Anotações / Histórico (opcional)
-            </label>
-            <textarea
-              className={styles.textarea}
-              {...register('notes')}
-              placeholder="Detalhes importantes sobre este cliente..."
-            />
-          </div>
           <div className={styles.actions}>
             <Button
                 type="button"

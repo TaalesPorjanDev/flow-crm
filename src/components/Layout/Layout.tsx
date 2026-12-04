@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import { Logo } from '../ui/Logo/Logo';
 import styles from './Layout.module.css';
-import { Briefcase, LayoutDashboard, Users } from 'lucide-react';
+import { Briefcase, LayoutDashboard, Menu, Users, X } from 'lucide-react';
 
 export function Layout() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   return (
     <div className={styles.wrapper}>
       <aside className={styles.sidebar}>
@@ -15,13 +18,30 @@ export function Layout() {
               <p className={styles.brandSubtitle}>Sales & Pipeline</p>
             </div>
           </div>
+          <button
+            type="button"
+            className={styles.menuToggle}
+            aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
+          >
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
 
-        <nav className={styles.nav}>
+        <nav
+          id="primary-navigation"
+          className={[
+            styles.nav,
+            isMenuOpen && styles.navOpen,
+          ].filter(Boolean).join(' ')}
+        >
           <span className={styles.navSectionLabel}>Menu Principal</span>
           <NavLink
             to="/"
             end
+            onClick={() => setIsMenuOpen(false)}
             className={({ isActive }) =>
               [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
@@ -32,6 +52,7 @@ export function Layout() {
 
           <NavLink
             to="/clientes"
+            onClick={() => setIsMenuOpen(false)}
             className={({ isActive }) =>
               [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }
@@ -42,6 +63,7 @@ export function Layout() {
 
           <NavLink
             to="/negocios"
+            onClick={() => setIsMenuOpen(false)}
             className={({ isActive }) =>
               [styles.navLink, isActive && styles.navLinkActive].filter(Boolean).join(' ')
             }

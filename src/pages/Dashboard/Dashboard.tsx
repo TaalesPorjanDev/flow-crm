@@ -1,22 +1,22 @@
-import { useClients } from '../../contexts/ClientsContext';
+
 import { Button } from '../../components/ui/Button/Button';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { useNavigate } from 'react-router-dom';
 import styles from './Dashboard.module.css';
 import { CheckCircle, Kanban, Target, Users, Zap } from 'lucide-react';
+import { useClientStore } from '../../stores/useClientStore';
 
 export function Dashboard() {
-  const { clients } = useClients();
+  const clientes = useClientStore((state) => state.clients);
   const navigate = useNavigate();
 
-  // Métricas de Volume
-  const totalClients = clients.length;
-  const activeClients = clients.filter((c) => c.status === 'active').length;
-  const leadsCount = clients.filter((c) => c.status === 'lead').length;
-  const inactiveClients = clients.filter((c) => c.status === 'inactive').length;
-  const recentClients = clients.slice(0, 5);
+  const totalClients = clientes.length;
+  const activeClients = clientes.filter((c) => c.status === 'active').length;
+  const leadsCount = clientes.filter((c) => c.status === 'lead').length;
+  const inactiveClients = clientes.filter((c) => c.status === 'inactive').length;
+  const recentClients = clientes.slice(0, 5);
 
-  // Métricas Derivadas de Performance
+  
   const conversionRate = totalClients > 0
     ? Math.round((activeClients / totalClients) * 100)
     : 0;
@@ -25,7 +25,7 @@ export function Dashboard() {
   const activePercent = totalClients > 0 ? (activeClients / totalClients) * 100 : 0;
   const inactivePercent = totalClients > 0 ? (inactiveClients / totalClients) * 100 : 0;
 
-  // Saudação Dinâmica
+ 
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? 'Bom dia' : currentHour < 18 ? 'Boa tarde' : 'Boa noite';
 
@@ -57,9 +57,9 @@ export function Dashboard() {
         </Button>
       </header>
 
-      {/* 2. Grid de Métricas com Hero Card */}
+      
       <div className={styles.overviewGrid}>
-        {/* Hero Card: Conversão */}
+        
         <div className={`${styles.card} ${styles.heroCard}`}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Taxa de Conversão</span>
@@ -89,7 +89,7 @@ export function Dashboard() {
           <span className={styles.cardFooter}>Base cadastrada</span>
         </div>
 
-        {/* Card: Leads */}
+       
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Leads em Aberto</span>
@@ -99,7 +99,7 @@ export function Dashboard() {
           <span className={styles.cardFooter}>Oportunidades ativas</span>
         </div>
 
-        {/* Card: Clientes Ativos */}
+        
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardLabel}>Clientes Ativos</span>
@@ -110,7 +110,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* 3. Distribuição do Funil (Pipeline Share Bar) */}
+      
       <section className={styles.pipelineSection}>
         <div className={styles.pipelineHeader}>
           <h2 className={styles.sectionTitle}>Distribuição do Funil de Clientes</h2>
@@ -157,9 +157,9 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* 4. Grid Inferior: Clientes Recentes + Ações Rápidas */}
+      
       <div className={styles.bottomGrid}>
-        {/* Recentes */}
+        
         <section className={styles.recentSection}>
           <div className={styles.header}>
             <h2 className={styles.sectionTitle}>Clientes Recentes</h2>

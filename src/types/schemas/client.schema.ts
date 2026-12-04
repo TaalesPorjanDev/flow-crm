@@ -8,7 +8,6 @@ export const clientSchema = z.object({
     phone: z.string().min(10, { message: "Informe um telefone válido com DDD" }),
     status: clientStatusSchema,
     company: z.string().optional(),
-    notes: z.string().optional()
 })
 
 export const clientNoteSchema = z.object({
